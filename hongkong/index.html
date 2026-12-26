@@ -121,7 +121,7 @@ const places=[
 {id:'k11',name:'K11 MUSEA',lat:22.2945,lng:114.1742,days:['31'],desc:'Архитектура, дизайн и магазины.'},
 {id:'avenue',name:'Avenue of Stars',lat:22.2930,lng:114.1722,days:['31'],desc:'Набережная и виды на бухту.'},
 {id:'ferry',name:'Star Ferry Pier Tsim Sha Tsui',lat:22.2934,lng:114.1686,days:['1'],desc:'Паром в Central.'},
-{id:'central',name:'Central Pier 7',lat:22.2870,lng:114.1588,days:['1'],desc:'Прибытие на остров Гонконг.'},
+{id:'central',name:'Central Pier 7',lat:22.2870,lng:114.1588,days:['1'],desc:'Прибытие на остров Гонконг.'},\n{id:'cultural',name:'Hong Kong Cultural Centre Piazza — фестиваль драконов и львов',lat:22.2932,lng:114.1712,days:['1'],desc:'1 января 12:00–18:00; бесплатная программа.'},\n{id:'hung',name:'Hung Hom New Waterfront — шоу 5 000 дронов',lat:22.3025,lng:114.1880,days:['1'],desc:'1 января 20:00 и 21:00; первое шоу с пиротехническими эффектами.'},
 {id:'soho',name:'SoHo / Mid-Levels Escalator',lat:22.2818,lng:114.1518,days:['1'],desc:'Прогулка по Central.'},
 {id:'taikwun',name:'Tai Kwun',lat:22.2818,lng:114.1548,days:['1'],desc:'Исторический комплекс.'},
 {id:'peaktram',name:'Peak Tram Lower Terminus',lat:22.2779,lng:114.1595,days:['1'],desc:'Нижняя станция фуникулёра.'},
@@ -129,7 +129,7 @@ const places=[
 {id:'disney',name:'Hong Kong Disneyland',lat:22.3129,lng:114.0418,days:['2'],desc:'Полный день в парке.'},
 {id:'cruise',name:'Kai Tak Cruise Terminal',lat:22.3078,lng:114.2130,days:['3'],desc:'К 12:00 быть у стойки регистрации.'}
 ];
-const dayRoutes={31:['hotel','heritage','harbour','museum','k11','avenue'],1:['hotel','ferry','central','soho','taikwun','peaktram','peak'],2:['hotel','disney'],3:['hotel','cruise']};
+const dayRoutes={31:['hotel','heritage','harbour','museum','k11','avenue'],1:['hotel','ferry','central','peaktram','peak','cultural','hung'],2:['hotel','disney'],3:['hotel','cruise']};
 const map=L.map('mapview').setView([22.292,114.165],12);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
 const markers={};places.forEach(p=>{const m=L.marker([p.lat,p.lng]).addTo(map).bindPopup('<b>'+p.name+'</b><br>'+p.desc+'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' Hong Kong')+'">Открыть навигацию ↗</a>');markers[p.id]=m;});
