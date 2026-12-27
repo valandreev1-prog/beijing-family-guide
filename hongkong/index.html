@@ -162,31 +162,31 @@
  .catch(()=>{status.textContent='Не удалось получить онлайн-прогноз. Проверьте интернет и обновите страницу. Для поездки используйте многослойную одежду, защиту от ветра и удобную обувь.';});
 })();
 </script><script>
-/* Approximate USD equivalents for published local-currency prices. Reference rates: 2026-12-28. */
+/* Approximate USD equivalents. Reference rates dated 2026-12-28. */
 (function(){
  const rates={HKD:7.8442,KRW:1336.47,JPY:161.97,CNY:6.6864};
- const fmt=n=>'</html>+Math.round(n).toLocaleString('en-US');
+ const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+ const num='(?:[0-9]{1,3}(?:[ ,][0-9]{3})+|[0-9]+)';
  function convert(raw,code){
-   const nums=raw.match(/[0-9][0-9,\s]*(?:\.\d+)?/g); if(!nums)return null;
-   const vals=nums.map(x=>Number(x.replace(/[\s,]/g,''))).filter(Number.isFinite);
-   if(!vals.length)return null;
-   const usd=vals.map(v=>fmt(v/rates[code]));
-   return ' (≈ '+(usd.length>1?usd.join('–'):usd[0])+')';
+  const vals=(raw.match(new RegExp(num,'g'))||[]).map(x=>Number(x.replace(/[ ,]/g,''))).filter(Number.isFinite);
+  if(!vals.length)return '';
+  const usd=vals.map(v=>fmt(v/rates[code]));
+  return ' (≈ '+(usd.length>1?usd.join('–'):usd[0])+')';
  }
  const patterns=[
-  {re:/(HK\$\s*[\d,]+(?:\s*[–—-]\s*[\d,]+)?)/g,code:'HKD'},
-  {re:/([\d,]+(?:\s*[–—-]\s*[\d,]+)?\s*₩)/g,code:'KRW'},
-  {re:/([¥￥]\s*[\d,]+(?:\s*[–—-]\s*[\d,]+)?)/g,code:'JPY'}
+  {re:new RegExp('HK\\$\\s*'+num+'(?:\\s*[–—-]\\s*'+num+')?','g'),code:'HKD'},
+  {re:new RegExp(num+'(?:\\s*[–—-]\\s*'+num+')?\\s*₩','g'),code:'KRW'},
+  {re:new RegExp('[¥￥]\\s*'+num+'(?:\\s*[–—-]\\s*'+num+')?','g'),code:'JPY'}
  ];
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
- const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
  for(const node of nodes){
   if(!node.nodeValue.trim()||node.parentElement.closest('script,style,noscript,textarea,code,svg'))continue;
   let value=node.nodeValue,changed=false;
-  for(const p of patterns)value=value.replace(p.re,match=>{const key=match;if(node.nodeValue.includes('≈ '+key))return match;changed=true;return match+convert(match,p.code);});
+  for(const p of patterns)value=value.replace(p.re,match=>{changed=true;return match+convert(match,p.code);});
   if(changed)node.nodeValue=value;
  }
- const note=document.createElement('p');note.className='muted';note.style.cssText='font-size:12px;margin:12px 0';note.textContent='Цены в местной валюте сохранены; в скобках указана ориентировочная сумма в USD по справочным курсам на 28.12.2026. Фактическая сумма зависит от курса банка и комиссии.';document.querySelector('main')?.append(note);
+ const note=document.createElement('p');note.className='muted';note.style.cssText='font-size:12px;margin:12px 0';note.textContent='Ориентировочный эквивалент в USD рассчитан по справочным курсам на 28.12.2026. Местная цена остаётся основной; курс банка и комиссии могут отличаться.';document.querySelector('main')?.append(note);
 })();
 </script>
 </body></html>
