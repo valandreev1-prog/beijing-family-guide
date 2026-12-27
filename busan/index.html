@@ -75,4 +75,34 @@
 function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>alert('Скопировано: '+t)).catch(()=>prompt('Скопируйте адрес:',t));}else{prompt('Скопируйте адрес:',t)}}
 (function(){if(!window.L)return;const map=L.map('mapbox').setView([35.135,129.105],11);const layers=[['https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png','© OpenStreetMap © CARTO'],['https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png','© OpenStreetMap']];let layer=L.tileLayer(layers[0][0],{attribution:layers[0][1],maxZoom:19});layer.on('tileerror',()=>{if(!map.hasLayer(fallback)){map.removeLayer(layer);fallback.addTo(map)}});const fallback=L.tileLayer(layers[1][0],{attribution:layers[1][1],maxZoom:19});layer.addTo(map);const pts=[['Порт · Busan International Passenger Terminal',35.1153,129.0441],['1. Haedong Yonggungsa',35.1886,129.2234],['2. Sky Capsule · Mipo',35.1569,129.17],['3. Haeundae Beach · короткая остановка',35.1580,129.1603],['4. Gamcheon Culture Village',35.0973,129.0101],['5. Jagalchi Market',35.0967,129.0300]];const coords=[];pts.forEach((p,i)=>{coords.push([p[1],p[2]]);L.marker([p[1],p[2]]).addTo(map).bindPopup('<b>'+p[0]+'</b>')});L.polyline(coords,{color:'#287b82',weight:4,dashArray:'7 8'}).addTo(map);L.control.scale().addTo(map);setTimeout(()=>map.invalidateSize(),300)})();
 </script>
-</body></html>
+<script>
+(function(){
+ const start='2027-01-06',end='2027-01-06',lat=35.15,lon=129.06;
+ const status=document.getElementById('weather-status'),daysEl=document.getElementById('weather-days'),clothes=document.getElementById('family-clothes');
+ const labels={0:'Ясно',1:'Преимущественно ясно',2:'Переменная облачность',3:'Пасмурно',45:'Туман',48:'Изморозь/туман',51:'Морось',53:'Морось',55:'Сильная морось',61:'Небольшой дождь',63:'Дождь',65:'Сильный дождь',71:'Небольшой снег',73:'Снег',75:'Сильный снег',80:'Ливневый дождь',81:'Ливни',82:'Сильные ливни',85:'Снегопад',86:'Сильный снегопад',95:'Гроза',96:'Гроза с градом',99:'Сильная гроза'};
+ const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+ function dress(min,max,wind,rain,who){
+  let text=max<=4?'Тёплый базовый слой, свитер/флис, утеплённая зимняя куртка, шапка, шарф и перчатки.':max<=10?'Термолонгслив или футболка, свитер/флис, тёплая куртка; утром — шапка и перчатки.':max<=17?'Лонгслив, лёгкий свитер и демисезонная куртка; вечером дополнительный слой.':'Футболка/лонгслив и лёгкая куртка на вечер.';
+  if(wind>=25)text+=' Ветер: лучше куртка с защитой от ветра.';
+  if(rain>=35)text+=' Возможны осадки: зонт/дождевик и непромокаемая обувь.';
+  if(who==='Валерий')text+=' Удобные брюки и обувь для длительной ходьбы.';
+  if(who==='Супруга')text+=' Удобная обувь; шарф и дополнительный слой для вечерних прогулок.';
+  if(who==='Сын, 11 лет'||who==='Дочь, 11 лет')text+=' Детям — те же слои, что взрослым, плюс запасные носки и лёгкий дополнительный слой в рюкзак.';
+  return text;
+ }
+ if(!status||!daysEl||!clothes)return;
+ fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=16')
+ .then(r=>{if(!r.ok)throw new Error('weather '+r.status);return r.json()})
+ .then(data=>{
+  const d=data.daily,selected=[];
+  for(let i=0;i<d.time.length;i++)if(d.time[i]>=start&&d.time[i]<=end)selected.push({date:d.time[i],min:d.temperature_2m_min[i],max:d.temperature_2m_max[i],rain:d.precipitation_probability_max?.[i]??0,wind:d.wind_speed_10m_max?.[i]??0,code:d.weather_code[i]});
+  if(!selected.length){status.textContent='Прогноз на эти даты пока недоступен: сервис показывает прогноз только на ближайшие 16 дней. Откройте страницу ближе к поездке — данные обновятся автоматически.';return}
+  status.textContent='Обновлено при открытии страницы · источник: Open-Meteo · местное время. Прогноз предварительный и может меняться.';
+  selected.forEach(x=>{const card=document.createElement('div');card.className='weather-day';card.innerHTML='<b>'+fmt(x.date)+'</b><div class="temp">'+Math.round(x.min)+'…'+Math.round(x.max)+' °C</div><div>'+ (labels[x.code]||'Погодные условия')+'</div><small>Осадки: '+x.rain+'% · ветер до '+Math.round(x.wind)+' км/ч</small>';daysEl.appendChild(card)});
+  const avgMin=Math.min(...selected.map(x=>x.min)),avgMax=Math.max(...selected.map(x=>x.max)),wind=Math.max(...selected.map(x=>x.wind)),rain=Math.max(...selected.map(x=>x.rain));
+  clothes.innerHTML='';
+  ['Валерий','Супруга','Сын, 11 лет','Дочь, 11 лет'].forEach(who=>{const card=document.createElement('article');card.innerHTML='<b>'+who+'</b>'+dress(avgMin,avgMax,wind,rain,who);clothes.appendChild(card)});
+ })
+ .catch(()=>{status.textContent='Не удалось получить онлайн-прогноз. Проверьте интернет и обновите страницу. Для поездки используйте многослойную одежду, защиту от ветра и удобную обувь.';});
+})();
+</script></body></html>
