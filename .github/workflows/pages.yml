@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: read
   pages: write
   id-token: write
@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Vendor photos into repository
+        run: python3 scripts/vendor_images.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
